@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: dbt-compile
+        name: dbt compile (Postgres, local)
+        entry: dbt compile --target dev --profiles-dir ./profiles
+        language: system
+        always_run: true
+        types: [sql, yaml]   # triggers the hook on SQL and YAML changes

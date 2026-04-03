@@ -1,0 +1,46 @@
+name: 'analytics_dbt_scd2_airflow'
+version: '1.0'
+config-version: 2
+
+profile: 'analytics_dbt_scd2_airflow'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  analytics_dbt_scd2_airflow:
+    staging:
+      +materialized: table
+    dimensions:
+      +materialized: incremental
+    facts:
+      +materialized: incremental
+
+# Fixed Snapshot configuration to avoid the "unused path" warning
+snapshots:
+  analytics_dbt_scd2_airflow:
+    +target_schema: "{{ 'ci_schema' if target.name == 'ci' else 'snapshots' }}"
+
+seeds:
+  analytics_dbt_scd2_airflow:
+    +quote_columns: false
+    # Specific type mapping to ensure CI Postgres matches Prod types
+    raw_customers:
+      +column_types:
+        _loaded_at: timestamp
+        updated_at: timestamp
+    raw_sales_transactions:
+      +column_types:
+        transaction_date: timestamp
+        _loaded_at: timestamp
+    raw_web_events:
+      +column_types:
+        event_timestamp: timestamp

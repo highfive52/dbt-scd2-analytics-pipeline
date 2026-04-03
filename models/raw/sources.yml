@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: raw
+    # This ensures dbt looks in the CI database during CI, and 'analytics' in prod
+    database: "{{ target.dbname }}"
+    schema: "{{ 'ci_schema' if target.name == 'ci' else 'raw' }}"
+    tables:
+      - name: customers
+        identifier: "{{ 'raw_customers' if target.name == 'ci' else 'customers' }}"
+      - name: sales_transactions
+        identifier: "{{ 'raw_sales_transactions' if target.name == 'ci' else 'sales_transactions' }}"
+      - name: web_events
+        identifier: "{{ 'raw_web_events' if target.name == 'ci' else 'web_events' }}"

@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: fact_sales
+    description: "Sales fact table, incremental load"
+    columns:
+      - name: transaction_id
+        description: "Primary key for each transaction"
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Customer ID (business key)"
+        # tests:
+        #   - not_null
+      - name: product_name
+        description: "Product purchased"
+      - name: amount
+        description: "Transaction amount"
+      - name: transaction_date
+        description: "Date of the transaction"
+        tests:
+          - not_null
+
+  - name: fact_web_signals
+    description: "Aggregated counts of web events per transaction in the last 7 days"
+    columns:
+      - name: transaction_id
+        description: "Transaction ID (fact key)"
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Customer ID"
+        # tests:
+        #   - not_null
+      - name: view_count_last_7d
+        description: "Count of product view events in last 7 days"
+      - name: add_to_cart_count_last_7d
+        description: "Count of add_to_cart events in last 7 days"

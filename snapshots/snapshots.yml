@@ -1,0 +1,38 @@
+version: 2
+
+snapshots:
+  - name: customer_scd2_snapshot
+    description: "Tracks customer SCD2 changes using updated_at timestamp"
+    columns:
+      - name: customer_id
+        description: "Business key for customers"
+        tests:
+          # Change: Only ensure uniqueness for the "Current" active record
+          - unique:
+              config:
+                where: "dbt_valid_to is null"
+          - not_null
+      
+      - name: dbt_scd_id
+        description: "dbt-generated SCD identifier for each snapshot row"
+        tests:
+          # Change: This IS the actual primary key of the snapshot table
+          - unique
+          - not_null
+
+      - name: first_name
+        description: "Customer first name"
+      - name: last_name
+        description: "Customer last name"
+      - name: email
+        description: "Customer email address"
+      - name: signup_date
+        description: "Date customer signed up"
+      - name: updated_at
+        description: "Source-system last update timestamp used by snapshot strategy"
+      - name: dbt_updated_at
+        description: "Timestamp dbt uses to detect record changes"
+      - name: dbt_valid_from
+        description: "Snapshot start timestamp"
+      - name: dbt_valid_to
+        description: "Snapshot end timestamp"

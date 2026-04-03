@@ -1,0 +1,70 @@
+name: dbt CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    env:
+      DB_USER: ${{ secrets.DBT_CI_DB_USER }}
+      DB_PASSWORD: ${{ secrets.DBT_CI_DB_PASSWORD }}
+      DB_NAME: ${{ secrets.DBT_CI_DB_NAME }}
+      DB_PORT: 5432
+      DB_SCHEMA: ci_schema
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: ${{ secrets.DBT_CI_DB_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.DBT_CI_DB_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.DBT_CI_DB_NAME }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install dbt-core dbt-postgres psycopg2-binary
+
+      - name: Create dbt profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat <<EOF > ~/.dbt/profiles.yml
+          analytics_dbt_scd2_airflow:
+            target: ci
+            outputs:
+              ci:
+                type: postgres
+                host: localhost
+                user: ${{ env.DB_USER }}
+                password: ${{ env.DB_PASSWORD }}
+                port: ${{ env.DB_PORT }}
+                dbname: ${{ env.DB_NAME }}
+                schema: ${{ env.DB_SCHEMA }}
+                threads: 4
+          EOF
+
+      - name: dbt deps
+        run: dbt deps
+
+      - name: dbt seed
+        run: dbt seed --target ci
+
+      - name: dbt build
+        run: dbt build --target ci

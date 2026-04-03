@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "Customer dimension with full history (SCD2), versioned by customer_version_sk"
+    columns:
+      - name: customer_version_sk
+        description: "Surrogate key for each version of a customer"
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Business key for customer"
+        tests:
+          - not_null
+      - name: first_name
+        description: "Customer first name"
+      - name: last_name
+        description: "Customer last name"
+      - name: email
+        description: "Customer email"
+        tests:
+          - not_null
+      - name: valid_from
+        description: "SCD2 valid_from timestamp"
+        tests:
+          - not_null
+      - name: valid_to
+        description: "SCD2 valid_to timestamp"
+      - name: is_current
+        description: "Flag for the current active version of customer"
+        tests:
+          - accepted_values:
+              arguments: # Add this line
+                values: [true, false] # Indent this line
+
+  - name: dim_web_events
+    description: "Web events dimension, incremental load, one row per event_id"
+    columns:
+      - name: event_id
+        description: "Primary key for the web event"
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Customer associated with the event"
+        tests:
+          - not_null
+      - name: event_type
+        description: "Type of event"
+      - name: event_timestamp
+        description: "Event timestamp"
+        tests:
+          - not_null
